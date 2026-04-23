@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Wingo Prediction Bot"
+version = "1.0.0"
+id = "artifacts/wingo-bot"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18545
+
+[services.development]
+run = "pnpm --filter @workspace/wingo-bot run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wingo-bot", "run", "build" ]
+publicDir = "artifacts/wingo-bot/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18545"
+BASE_PATH = "/"
