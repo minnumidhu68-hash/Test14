@@ -326,13 +326,20 @@ export default function WingoBotPage() {
               <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">Enter Result Number (0–9)</p>
               <div className="grid grid-cols-5 gap-2 mb-3">
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+                  const isMixed0 = n === 0;
+                  const isMixed5 = n === 5;
                   const col = numberToColor(n);
+                  const mixedClass = isMixed0
+                    ? "bg-gradient-to-r from-red-500 to-purple-500"
+                    : isMixed5
+                    ? "bg-gradient-to-r from-green-500 to-purple-500"
+                    : COLOR_BG[col];
                   return (
                     <button
                       key={n}
                       disabled={submitting}
                       onClick={() => submitResult(n)}
-                      className={`py-3 font-bold text-lg rounded-lg border-2 border-transparent transition-all hover:scale-105 active:scale-95 ${COLOR_BG[col]} text-white disabled:opacity-50`}
+                      className={`py-3 font-bold text-lg rounded-lg border-2 border-transparent transition-all hover:scale-105 active:scale-95 ${mixedClass} text-white disabled:opacity-50`}
                     >
                       {n}
                     </button>
@@ -362,14 +369,15 @@ export default function WingoBotPage() {
             {/* Color reference */}
             <div className="bg-gray-900 border border-gray-700 rounded-xl p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">Color Reference</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {[
-                  { label: "0, 5 → Violet", color: "bg-purple-500" },
-                  { label: "1,3,7,9 → Red", color: "bg-red-500" },
-                  { label: "2,4,6,8 → Green", color: "bg-green-500" },
+                  { label: "1,3,7,9 → Green", dot: "bg-green-500" },
+                  { label: "2,4,6,8 → Red", dot: "bg-red-500" },
+                  { label: "0 → Red + Violet", dot: "bg-gradient-to-r from-red-500 to-purple-500" },
+                  { label: "5 → Green + Violet", dot: "bg-gradient-to-r from-green-500 to-purple-500" },
                 ].map(item => (
                   <div key={item.label} className="flex items-center gap-2 bg-gray-800 rounded-lg p-2">
-                    <div className={`w-3 h-3 rounded-full ${item.color} shrink-0`} />
+                    <div className={`w-4 h-4 rounded-full shrink-0 ${item.dot}`} />
                     <span className="text-xs text-gray-400">{item.label}</span>
                   </div>
                 ))}

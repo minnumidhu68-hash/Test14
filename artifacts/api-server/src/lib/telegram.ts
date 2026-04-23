@@ -2,8 +2,8 @@ import TelegramBot from "node-telegram-bot-api";
 import { logger } from "./logger";
 import { state, getBetForLevel, advanceLevel, resetLevel, LEVEL_BETS } from "./state";
 import type { BetLevel } from "./state";
-import { runEnsemble, numberToColor, numberToSize, analyzeStreak } from "./algorithms";
-import type { PeriodResult } from "./algorithms";
+import { runEnsemble, numberToColor, numberToSize, numberMatchesColor, analyzeStreak } from "./algorithms";
+import type { Color, PeriodResult } from "./algorithms";
 
 const PERIOD_MS = 30_000;
 
@@ -361,17 +361,13 @@ done`;
 
 // ── Win detection: WIN only when BOTH color AND size match ────────────────────
 
-function calcOutcome(predColor: string, predSize: string, actualColor: string, actualSize: string): { win: boolean; profitLoss: number } {
-  const betAmount = getBetForLevel(state.currentLevel);
-  const colorWin = predColor === actualColor;
+function calcOutcome(predColor: Color, predSize: string, actualNumber: number, betLevel: BetLevel): { win: boolean; profitLoss: number } {
+  const betAmount = getBetForLevel(betLevel);
+  const actualSize = numberToSize(actualNumber);
+  const colorWin = numberMatchesColor(actualNumber, predColor);
   const sizeWin = predSize === actualSize;
   const win = colorWin && sizeWin;
-  let profitLoss: number;
-  if (win) {
-    profitLoss = betAmount * 1.9;
-  } else {
-    profitLoss = -betAmount;
-  }
+  const profitLoss = win ? betAmount * 1.9 : -betAmount;
   return { win, profitLoss };
 }
 
@@ -388,7 +384,7 @@ export async function registerResultByPeriod(period: string, num: number): Promi
 
   if (pending) {
     const level = pending.level;
-    const { win, profitLoss } = calcOutcome(pending.prediction.color, pending.prediction.size, color, size);
+    const { win, profitLoss } = calcOutcome(pending.prediction.color, pending.prediction.size, num, level);
     pending.actual = result;
     pending.outcome = win ? "win" : "loss";
     pending.profitLoss = profitLoss;
@@ -415,7 +411,7 @@ export function registerResult(number: number): void {
   const pending = state.predictions.find(p => !p.outcome && p.prediction.period === period);
   if (pending) {
     const level = pending.level;
-    const { win, profitLoss } = calcOutcome(pending.prediction.color, pending.prediction.size, color, size);
+    const { win, profitLoss } = calcOutcome(pending.prediction.color, pending.prediction.size, number, level);
     pending.actual = result;
     pending.outcome = win ? "win" : "loss";
     pending.profitLoss = profitLoss;
